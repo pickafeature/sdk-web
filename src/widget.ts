@@ -106,6 +106,18 @@ export interface LauncherOptions {
   label?: string;
 }
 
+// White text unless the brand color is light enough that dark text reads
+// better (a yellow or mint primary). Non-hex colors keep white.
+function textOn(color?: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec((color || "").trim());
+  if (!m) return "#ffffff";
+  const n = parseInt(m[1], 16);
+  const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  // Contrast against white vs against #0f172a (L ~ 0.0089).
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0589 ? "#ffffff" : "#0f172a";
+}
+
 export interface PickAFeatureOptions {
   /** Project API key from the dashboard (Settings → API Keys). */
   apiKey: string;
@@ -115,7 +127,7 @@ export interface PickAFeatureOptions {
   theme?: Theme;
   /** Any CSS color. Default #6366f1. */
   primaryColor?: string;
-  /** Text color used on top of primaryColor. Default #ffffff. */
+  /** Text color used on top of primaryColor. Default: white or near-black, whichever reads better on a hex primaryColor. */
   primaryTextColor?: string;
   /** Panel corner radius in px. Default 14. */
   borderRadius?: number;
@@ -358,7 +370,7 @@ export class PickAFeatureWidget {
     const resolved = theme === "auto" ? (this.mediaQuery?.matches ? "dark" : "light") : theme;
     this.root.dataset.theme = resolved;
     this.root.style.setProperty("--pf-primary", this.opts.primaryColor || "#6366f1");
-    this.root.style.setProperty("--pf-primary-fg", this.opts.primaryTextColor || "#ffffff");
+    this.root.style.setProperty("--pf-primary-fg", this.opts.primaryTextColor || textOn(this.opts.primaryColor));
     this.root.style.setProperty("--pf-radius", `${this.opts.borderRadius ?? 14}px`);
     this.root.style.setProperty("--pf-z", String(this.opts.zIndex ?? 2147483000));
   }

@@ -27,6 +27,8 @@ export const STYLES = `
   --pf-overlay: rgba(15, 23, 42, 0.45);
   --pf-success: #059669;
   --pf-danger: #dc2626;
+  /* Brand color used as text: darkened so a light brand color stays legible. */
+  --pf-primary-text: color-mix(in oklab, var(--pf-primary) 78%, #0f172a);
 }
 .pf-root[data-theme="dark"] {
   --pf-bg: #111119;
@@ -39,6 +41,8 @@ export const STYLES = `
   --pf-overlay: rgba(0, 0, 0, 0.6);
   --pf-success: #34d399;
   --pf-danger: #f87171;
+  /* Lightened so a dark brand color (navy, deep green) stays legible on dark. */
+  --pf-primary-text: color-mix(in oklab, var(--pf-primary) 60%, #ffffff);
 }
 
 /* Launcher (floating button) */
@@ -92,6 +96,9 @@ export const STYLES = `
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   animation: pf-rise .2s ease;
+  /* Narrow layouts key off the panel's own width, not the viewport, so an
+     inline board in a narrow column gets the phone layout too. */
+  container-type: inline-size;
 }
 @media (min-width: 640px) {
   .pf-panel { border-radius: var(--pf-radius); max-height: 85vh; }
@@ -159,6 +166,7 @@ export const STYLES = `
   background: transparent;
   color: var(--pf-muted);
   font: 500 12.5px var(--pf-font);
+  white-space: nowrap;
   cursor: pointer;
 }
 .pf-tab[aria-selected="true"] { background: var(--pf-primary); color: var(--pf-primary-fg); }
@@ -172,6 +180,7 @@ export const STYLES = `
   border: 1px solid transparent;
   border-radius: 9px;
   font: 600 13px var(--pf-font);
+  white-space: nowrap;
   cursor: pointer;
   transition: filter .12s ease, background .12s ease;
 }
@@ -211,7 +220,7 @@ export const STYLES = `
   cursor: pointer;
   transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
-.pf-vote:hover { border-color: var(--pf-primary); color: var(--pf-primary); }
+.pf-vote:hover { border-color: var(--pf-primary); color: var(--pf-primary-text); }
 .pf-vote[aria-pressed="true"] { background: var(--pf-primary); border-color: var(--pf-primary); color: var(--pf-primary-fg); }
 .pf-vote:disabled { opacity: .6; cursor: default; }
 .pf-vote svg { width: 14px; height: 14px; }
@@ -239,7 +248,7 @@ export const STYLES = `
 }
 .pf-item-meta { margin-top: 6px; display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--pf-muted); }
 .pf-item-meta svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 3px; }
-.pf-badge-team { background: color-mix(in srgb, var(--pf-primary) 14%, transparent) !important; color: var(--pf-primary) !important; }
+.pf-badge-team { background: color-mix(in srgb, var(--pf-primary) 14%, transparent) !important; color: var(--pf-primary-text) !important; }
 .pf-badge {
   flex: none;
   padding: 2px 8px;
@@ -260,7 +269,7 @@ export const STYLES = `
   color: var(--pf-fg-muted);
 }
 .pf-empty svg { width: 22px; height: 22px; color: var(--pf-muted); margin-bottom: 6px; }
-.pf-link { border: 0; background: none; padding: 0; color: var(--pf-primary); font: 600 13px var(--pf-font); cursor: pointer; }
+.pf-link { border: 0; background: none; padding: 0; color: var(--pf-primary-text); font: 600 13px var(--pf-font); cursor: pointer; }
 .pf-link:hover { text-decoration: underline; }
 
 .pf-skeleton { height: 76px; border-radius: 12px; background: var(--pf-surface); animation: pf-pulse 1.2s ease-in-out infinite; }
@@ -306,7 +315,7 @@ export const STYLES = `
 .pf-comment[data-team="true"] { border-color: color-mix(in srgb, var(--pf-primary) 40%, transparent); background: color-mix(in srgb, var(--pf-primary) 10%, transparent); }
 .pf-comment-meta { display: flex; gap: 6px; margin-bottom: 3px; font-size: 11px; color: var(--pf-muted); }
 .pf-comment-meta b { font-weight: 600; color: var(--pf-fg-muted); }
-.pf-comment[data-team="true"] .pf-comment-meta b { color: var(--pf-primary); }
+.pf-comment[data-team="true"] .pf-comment-meta b { color: var(--pf-primary-text); }
 .pf-comment-text { margin: 0; white-space: pre-wrap; color: var(--pf-fg); }
 .pf-comment-form { display: flex; gap: 8px; margin-top: 12px; }
 .pf-comment-form .pf-input { flex: 1; }
@@ -320,5 +329,25 @@ export const STYLES = `
 }
 .pf-footer a { color: var(--pf-muted); text-decoration: none; font-weight: 600; }
 .pf-footer a:hover { color: var(--pf-fg); }
+
+/* Phone-width layout: tabs become a full-width segmented control, the
+   suggest button gets its own full-width row, and side padding tightens so
+   the cards keep their width. */
+@container (max-width: 460px) {
+  .pf-header { padding: 14px 14px 10px; }
+  .pf-toolbar { flex-wrap: wrap; gap: 8px; padding: 12px 14px 4px; }
+  .pf-tabs { display: flex; width: 100%; }
+  .pf-tab { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .pf-toolbar .pf-btn { width: 100%; padding: 11px 14px; font-size: 14px; }
+  .pf-body { padding: 10px 14px 14px; }
+  .pf-item { gap: 10px; padding: 12px 12px 12px 10px; }
+  .pf-vote { width: 42px; height: 50px; }
+  .pf-detail { gap: 10px; }
+  .pf-footer { padding: 8px 14px; }
+}
+/* iOS zooms the page into any focused field under 16px. */
+@media (pointer: coarse) {
+  .pf-input, .pf-textarea { font-size: 16px; }
+}
 .pf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
